@@ -9,9 +9,24 @@ local filename = function()
 end
 vim.env.MYVIMRC = filename()
 
+-- =============================================================================
+-- [[ GUI nvim configs ]]
+-- =============================================================================
+
 if vim.g.vscode then
   vim.keymap.set("n", "u", "<Cmd>call VSCodeNotify('undo')<CR>")
   vim.keymap.set("n", "<C-r>", "<Cmd>call VSCodeNotify('redo')<CR>")
+end
+
+if vim.g.neovide then
+  vim.o.guifont = "JetBrainsMonoNL Nerd Font:h11:b:i"
+  vim.g.neovide_padding_top = 0
+  vim.g.neovide_padding_bottom = 0
+  vim.g.neovide_padding_right = 0
+  vim.g.neovide_padding_left = 0
+  vim.g.neovide_hide_mouse_when_typing = true
+  vim.g.neovide_input_macos_option_key_is_meta = 'only_left'
+  vim.g.neovide_cursor_animation_length = 0.050
 end
 
 vim.cmd.colorscheme("slate") -- colo for when not using plugins; overridden below if plugins load
@@ -139,8 +154,10 @@ vim.keymap.set("n", "N", "Nzzzv", { noremap = true })
 vim.keymap.set("x", ">", ">gv")
 vim.keymap.set("x", "<", "<gv")
 
--- open diagnostics
-vim.keymap.set("n", "<leader>k", vim.diagnostic.open_float)
+-- open diagnostics in quickfix
+vim.keymap.set("n", "<leader>q", function()
+  vim.diagnostic.setqflist({ open = true })
+end, { desc = "Open diagnostics in quickfix" })
 
 -- open parent directory
 vim.keymap.set("n", "-", "<CMD>Oil<CR>", { desc = "Open parent directory" })
@@ -211,7 +228,7 @@ vim.api.nvim_create_autocmd("FileType", {
 })
 
 -- better terminal
-vim.api.nvim_create_autocmd({'TermOpen', 'WinEnter'}, {
+vim.api.nvim_create_autocmd('TermOpen', {
   group = vim.api.nvim_create_augroup('custom-term-settings', { clear = true }),
   callback = function()
     vim.opt_local.number = false
@@ -578,7 +595,7 @@ require("lazy").setup({
 				-- virtual_lines = { current_line = true, severity = { min = "ERROR" } },
 				float = {
 					focusable = false,
-					severity = { min = "INFO", max = "ERROR" },
+					severity = { min = vim.diagnostic.severity.INFO, max = vim.diagnostic.severity.ERROR },
 					style = "minimal",
 					border = "rounded",
 					source = "if_many",
@@ -911,7 +928,7 @@ require("lazy").setup({
               palette = {},
               theme = { wave = {}, lotus = {}, dragon = {}, all = {} },
           },
-          overrides = function(colors) -- add/modify highlights
+          overrides = function() -- add/modify highlights
               return {}
           end,
           theme = "dragon",              -- Load "wave" theme
@@ -1015,4 +1032,3 @@ vim.keymap.set({'n', 't', 'i'}, '<C-h>', require('smart-splits').move_cursor_lef
 vim.keymap.set({'n', 't', 'i'}, '<C-j>', require('smart-splits').move_cursor_down)
 vim.keymap.set({'n', 't', 'i'}, '<C-k>', require('smart-splits').move_cursor_up)
 vim.keymap.set({'n', 't', 'i'}, '<C-l>', require('smart-splits').move_cursor_right)
-vim.keymap.set({'n', 't', 'i'}, '<C-\\>', require('smart-splits').move_cursor_previous)
